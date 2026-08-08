@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>স্কুল রেজাল্ট শিট সিস্টেম</title>
+  <meta name="description" content="প্রিন্ট-রেডি রেসপন্সিভ স্কুল রেজাল্ট শিট টুল" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --surface3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #2563eb;
+      --accent-light: #eff6ff;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #94a3b8;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --radius: 8px;
+      --font: 'Noto Sans Bengali', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: var(--font)
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8
+    }
+
+    /* ── App Shell & Header ── */
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03)
+    }
+
+    .app-logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .app-logo {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap
+    }
+
+    .app-logo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px
+    }
+
+    /* Desktop Navigation */
+    .tab-nav-desktop {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      overflow-x: auto;
+      padding: 6px 0
+    }
+
+    .tab-nav-desktop::-webkit-scrollbar {
+      display: none
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      cursor: pointer;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: all .15s;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px
+    }
+
+    .tab-btn:hover {
+      background: var(--surface2);
+      color: var(--text)
+    }
+
+    .tab-btn.active {
+      background: var(--surface2);
+      color: var(--primary);
+      font-weight: 700;
+      border-color: var(--border-subtle)
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0
+    }
+
+    .action-btn {
+      padding: 7px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all .15s;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px
+    }
+
+    .action-btn:hover {
+      color: var(--primary);
+      border-color: var(--text-muted);
+      background: var(--surface2)
+    }
+
+    .reset-btn {
+      padding: 7px 12px;
+      background: var(--error-bg);
+      border: 1px solid #fca5a5;
+      color: var(--error);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all .15s;
+      font-weight: 500;
+      height: 36px
+    }
+
+    .reset-btn:hover {
+      background: #fee2e2
+    }
+
+    /* Mobile Hamburger Button */
+    .mobile-menu-toggle {
+      display: none;
+      padding: 7px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      gap: 6px;
+      height: 38px
+    }
+
+    /* Mobile Menu Drawer Overlay (Fixed CSS rule) */
+    .mobile-menu-drawer {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 250;
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.15s ease-out
+    }
+
+    .mobile-menu-content {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1)
+    }
+
+    .mobile-tab-btn {
+      padding: 12px 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--surface2);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 700
+    }
+
+    .mobile-actions-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle)
+    }
+
+    /* Touch Swipeable Horizontal Tab Strip for Mobile */
+    .mobile-touch-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      overflow-x: auto;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none
+    }
+
+    .mobile-touch-tabs::-webkit-scrollbar {
+      display: none
+    }
+
+    /* ── Main Layout & Card Styling ── */
+    .main-content {
+      flex: 1;
+      padding: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02)
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    /* ── Form Controls (Larger & Readable) ── */
+    .form-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 200px
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600
+    }
+
+    .form-input,
+    .form-select {
+      padding: 9px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      width: 100%
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light)
+    }
+
+    .form-select option {
+      background: var(--surface);
+      color: var(--text)
+    }
+
+    /* ── Buttons (Touch & Click Sizes) ── */
+    .btn {
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      height: 38px
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover)
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-muted);
+      border-color: var(--border)
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface2);
+      color: var(--primary)
+    }
+
+    .btn-danger {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: #fca5a5
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff
+    }
+
+    .btn-success:hover {
+      background: #047857
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      height: 32px
+    }
+
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 11.5px;
+      height: 26px
+    }
+
+    /* ── Toggle Switch ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .toggle-switch {
+      width: 36px;
+      height: 20px;
+      background: var(--border);
+      border-radius: 10px;
+      position: relative;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: background .2s;
+      flex-shrink: 0
+    }
+
+    .toggle-switch.on {
+      background: var(--primary)
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform .2s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2)
+    }
+
+    .toggle-switch.on::after {
+      transform: translateX(16px)
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap
+    }
+
+    /* ── Subject Cards ── */
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color .15s
+    }
+
+    .subject-card:hover {
+      border-color: var(--border)
+    }
+
+    .subject-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap
+    }
+
+    .subject-parts {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .subject-marks-config {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--surface2);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      border: 1px solid var(--border-subtle)
+    }
+
+    .marks-config-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted)
+    }
+
+    .marks-config-input {
+      width: 48px;
+      padding: 4px 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 13px;
+      text-align: center;
+      outline: none
+    }
+
+    .marks-config-input:focus {
+      border-color: var(--accent)
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer
+    }
+
+    .checkbox-wrap input[type=checkbox] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer
+    }
+
+    .checkbox-wrap span {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      white-space: nowrap
+    }
+
+    /* ── Data Tables ── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px
+    }
+
+    .data-table th {
+      background: var(--surface2);
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none
+    }
+
+    .data-table tr:hover td {
+      background: var(--surface2)
+    }
+
+    /* ── Marks Scroll & Sticky Roll/Name Columns ── */
+    .marks-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius)
+    }
+
+    .marks-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 100%;
+      font-size: 13px
+    }
+
+    .marks-table th {
+      background: var(--surface2);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap
+    }
+
+    .marks-table th.th-subj {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700
+    }
+
+    .marks-table th.th-foot {
+      background: #f1f5f9;
+      color: var(--primary)
+    }
+
+    .marks-table th.th-part {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 12px
+    }
+
+    .marks-table th.th-total {
+      background: #e2e8f0;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .marks-table td {
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 5px 6px;
+      text-align: center;
+      vertical-align: middle;
+      background: var(--surface)
+    }
+
+    .marks-table th.th-sticky-roll,
+    .marks-table td.td-roll {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      background: #ffffff;
+      box-shadow: 1px 0 0 var(--border-subtle);
+      min-width: 44px;
+      font-weight: 700
+    }
+
+    .marks-table th.th-sticky-name,
+    .marks-table td.td-name {
+      position: sticky;
+      left: 44px;
+      z-index: 20;
+      background: #ffffff;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
+      min-width: 140px;
+      text-align: left;
+      padding-left: 10px;
+      white-space: nowrap;
+      font-weight: 500
+    }
+
+    .marks-table th.th-sticky-roll,
+    .marks-table th.th-sticky-name {
+      background: var(--surface2);
+      z-index: 30
+    }
+
+    .marks-table td.td-subtot {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--primary)
+    }
+
+    .marks-table td.td-grandtot {
+      background: var(--success-bg);
+      font-weight: 700;
+      color: var(--success)
+    }
+
+    .marks-table td.td-fail {
+      background: var(--error-bg);
+      color: var(--error);
+      font-weight: 700
+    }
+
+    .marks-input {
+      width: 54px;
+      padding: 5px 3px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      transition: all .15s
+    }
+
+    .marks-input:focus {
+      border-color: var(--accent);
+      background: var(--accent-light)
+    }
+
+    .marks-input.input-fail {
+      color: var(--error);
+      font-weight: 700
+    }
+
+    .marks-input::-webkit-inner-spin-button,
+    .marks-input::-webkit-outer-spin-button {
+      -webkit-appearance: none
+    }
+
+    .marks-input[type=number] {
+      -moz-appearance: textfield
+    }
+
+    .footer-input {
+      width: 58px;
+      padding: 5px 3px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+      transition: all .15s
+    }
+
+    .footer-input:focus {
+      border-color: var(--primary);
+      background: var(--surface2)
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-subtle)
+    }
+
+    .empty-state-icon {
+      font-size: 44px;
+      margin-bottom: 12px;
+      opacity: .7
+    }
+
+    .empty-state-text {
+      font-size: 14.5px;
+      color: var(--text-muted)
+    }
+
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 16px
+    }
+
+    .preview-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow-x: auto
+    }
+
+    .preview-hint {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap
+    }
+
+    .preview-hint-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1
+    }
+
+    .scale-selector {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted)
+    }
+
+    /* ── Print Area (Dynamic Auto-Fitting Layout) ── */
+    #print-area {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 4px;
+      padding: 8mm 10mm;
+      font-family: var(--font);
+      overflow: hidden;
+      width: 100%
+    }
+
+    .p-school-name {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 3px;
+      letter-spacing: -0.2px
+    }
+
+    .p-exam-name {
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      color: #334155;
+      margin-bottom: 2px
+    }
+
+    .p-group {
+      font-size: 12px;
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 10px;
+      font-weight: 500
+    }
+
+    .p-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 3px
+    }
+
+    .p-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #0f172a;
+      table-layout: auto
+    }
+
+    .p-table th,
+    .p-table td {
+      border: 1px solid #64748b;
+      padding: 3px 2px;
+      text-align: center;
+      vertical-align: middle
+    }
+
+    .p-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a
+    }
+
+    .p-table th.pth-subj {
+      background: #e2e8f0
+    }
+
+    .p-table th.pth-foot {
+      background: #d1fae5
+    }
+
+    .p-table th.pth-total {
+      background: #cbd5e1
+    }
+
+    .p-rotated {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      padding: 4px 1px;
+      display: inline-block;
+      font-weight: 700;
+      max-height: 115px;
+      line-height: 1.1
+    }
+
+    .p-table td.ptd-name {
+      text-align: left;
+      padding-left: 6px;
+      white-space: nowrap;
+      font-weight: 600
+    }
+
+    .p-table td.ptd-subtot {
+      font-weight: 700;
+      background: #f8fafc
+    }
+
+    .p-table td.ptd-grandtot {
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #047857
+    }
+
+    .p-table td.ptd-fail {
+      font-weight: 700;
+      color: #dc2626;
+      background: #fef2f2
+    }
+
+    .p-table tr:nth-child(even) td {
+      background-color: #fafafa
+    }
+
+    .p-table tr:nth-child(even) td.ptd-subtot {
+      background-color: #f1f5f9
+    }
+
+    .p-table tr:nth-child(even) td.ptd-grandtot {
+      background-color: #d1fae5
+    }
+
+    .scale-auto .p-table,
+    .scale-normal .p-table {
+      font-size: 11px
+    }
+
+    .scale-auto .p-table th,
+    .scale-normal .p-table th {
+      font-size: 11px
+    }
+
+    .scale-auto .p-rotated,
+    .scale-normal .p-rotated {
+      font-size: 10.5px
+    }
+
+    .scale-compact .p-table {
+      font-size: 9.5px
+    }
+
+    .scale-compact .p-table th {
+      font-size: 9.5px
+    }
+
+    .scale-compact .p-rotated {
+      font-size: 9px
+    }
+
+    .scale-compact .p-table th,
+    .scale-compact .p-table td {
+      padding: 2px 1px
+    }
+
+    .scale-micro .p-table {
+      font-size: 8px
+    }
+
+    .scale-micro .p-table th {
+      font-size: 8px
+    }
+
+    .scale-micro .p-rotated {
+      font-size: 7.5px;
+      max-height: 90px
+    }
+
+    .scale-micro .p-table th,
+    .scale-micro .p-table td {
+      padding: 1.5px 1px
+    }
+
+    /* ── Mobile Breakpoint (< 900px) ── */
+    @media (max-width: 900px) {
+      .tab-nav-desktop {
+        display: none
+      }
+
+      .header-actions-desktop {
+        display: none
+      }
+
+      .mobile-menu-toggle {
+        display: inline-flex
+      }
+
+      .mobile-touch-tabs {
+        display: flex
+      }
+
+      .app-header {
+        padding: 0 14px
+      }
+
+      .main-content {
+        padding: 12px
+      }
+
+      .card {
+        padding: 14px
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 10px
+      }
+
+      .form-group {
+        width: 100%
+      }
+
+      .preview-wrapper {
+        padding: 10px
+      }
+
+      .marks-table th,
+      .marks-table td {
+        padding: 4px 3px
+      }
+
+      .marks-input {
+        width: 46px
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-10px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        visibility: hidden !important
+      }
+
+      #print-area,
+      #print-area * {
+        visibility: visible !important
+      }
+
+      #print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 4mm !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        overflow: visible !important
+      }
+
+      @page {
+        size: A4 landscape;
+        margin: 4mm
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useRef } = React;
+    const uid = () => Math.random().toString(36).slice(2, 9);
+    const STORAGE_KEY = 'tj_result_v9';
+
+    const INITIAL_STATE = {
+      setup: {
+        schoolName: 'ফুলপুর সরকারি পাইলট উচ্চ বিদ্যালয়',
+        examName: 'নির্বাচনী পরীক্ষা - দশম শ্রেণি',
+        group: 'বিজ্ঞান'
+      },
+      printScale: 'auto',
+      subjects: [
+        { id: uid(), name: 'বাংলা ১ম পত্র', hasCQ: true, cqFull: 70, cqPass: 23, hasMCQ: true, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'বাংলা ২য় পত্র', hasCQ: false, cqFull: 70, cqPass: 23, hasMCQ: false, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'ইংরেজি ১ম পত্র', hasCQ: false, cqFull: 70, cqPass: 23, hasMCQ: false, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'ইংরেজি ২য় পত্র', hasCQ: false, cqFull: 70, cqPass: 23, hasMCQ: false, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'গণিত', hasCQ: true, cqFull: 70, cqPass: 23, hasMCQ: true, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'পদার্থবিজ্ঞান', hasCQ: true, cqFull: 50, cqPass: 17, hasMCQ: true, mcqFull: 25, mcqPass: 8, hasPractical: true, practicalFull: 25, practicalPass: 8, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'রসায়ন', hasCQ: true, cqFull: 50, cqPass: 17, hasMCQ: true, mcqFull: 25, mcqPass: 8, hasPractical: true, practicalFull: 25, practicalPass: 8, singleFull: 100, singlePass: 33, hasClassTest: true },
+        { id: uid(), name: 'জীববিজ্ঞান', hasCQ: true, cqFull: 50, cqPass: 17, hasMCQ: true, mcqFull: 25, mcqPass: 8, hasPractical: true, practicalFull: 25, practicalPass: 8, singleFull: 100, singlePass: 33, hasClassTest: false },
+        { id: uid(), name: 'উচ্চতর গণিত', hasCQ: true, cqFull: 50, cqPass: 17, hasMCQ: true, mcqFull: 25, mcqPass: 8, hasPractical: true, practicalFull: 25, practicalPass: 8, singleFull: 100, singlePass: 33, hasClassTest: false },
+        { id: uid(), name: 'তথ্য ও যোগাযোগ প্রযুক্তি', hasCQ: false, cqFull: 0, cqPass: 0, hasMCQ: true, mcqFull: 25, mcqPass: 8, hasPractical: true, practicalFull: 25, practicalPass: 8, singleFull: 50, singlePass: 17, hasClassTest: false },
+        { id: uid(), name: 'বাংলাদেশ ও বিশ্বপরিচয়', hasCQ: true, cqFull: 70, cqPass: 23, hasMCQ: true, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: false },
+        { id: uid(), name: 'ধর্ম ও নৈতিক শিক্ষা', hasCQ: true, cqFull: 70, cqPass: 23, hasMCQ: true, mcqFull: 30, mcqPass: 10, hasPractical: false, practicalFull: 0, practicalPass: 0, singleFull: 100, singlePass: 33, hasClassTest: false },
+      ],
+      students: [
+        { id: uid(), roll: '১', name: 'নুসরাত জাহান', inPretest: true, inClassTest: true },
+        { id: uid(), roll: '২', name: 'মারিয়া আক্তার মীম', inPretest: true, inClassTest: true },
+        { id: uid(), roll: '৩', name: 'রোকসানা আক্তার মীম', inPretest: true, inClassTest: true },
+        { id: uid(), roll: '৪', name: 'মো. রাকিবুল ইসলাম', inPretest: true, inClassTest: false },
+        { id: uid(), roll: '৫', name: 'তানজিনা তাবাস্সুম', inPretest: false, inClassTest: true },
+      ],
+      pretestMarks: {},
+      classTestMarks: {},
+      pretestFooter: {}
+    };
+
+    function loadState() {
+      try { const r = localStorage.getItem(STORAGE_KEY); if (r) return JSON.parse(r); } catch { }
+      return INITIAL_STATE;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Calculations
+    ══════════════════════════════════════════════════════ */
+    function calcComponentStatus(val, passVal) {
+      if (val === undefined || val === '') return { val: '', isFail: false, isEntered: false };
+      const num = parseFloat(val) || 0;
+      const pass = parseFloat(passVal) || 0;
+      return { val: num, isFail: num < pass, isEntered: true };
+    }
+
+    function calcSubjectDetails(marks, subject) {
+      const hasParts = subject.hasCQ || subject.hasMCQ || subject.hasPractical;
+      if (!hasParts) {
+        const st = calcComponentStatus(marks?.single, subject.singlePass || 33);
+        const full = parseFloat(subject.singleFull) || 100;
+        if (!st.isEntered) return { total: '', isFail: false, gp: null, grade: '', full };
+        const pct = (st.val / full) * 100;
+        const isFail = st.isFail || pct < 33;
+        const { gp, grade } = getGradeFromPct(pct, isFail);
+        return { total: st.val, isFail, gp, grade, full };
+      }
+
+      let totalSum = 0, hasAny = false, isFail = false;
+      let fullSum = 0;
+
+      if (subject.hasCQ) {
+        const cq = calcComponentStatus(marks?.cq, subject.cqPass || 23);
+        fullSum += parseFloat(subject.cqFull) || 70;
+        if (cq.isEntered) { totalSum += cq.val; hasAny = true; if (cq.isFail) isFail = true; }
+      }
+      if (subject.hasMCQ) {
+        const mcq = calcComponentStatus(marks?.mcq, subject.mcqPass || 10);
+        fullSum += parseFloat(subject.mcqFull) || 30;
+        if (mcq.isEntered) { totalSum += mcq.val; hasAny = true; if (mcq.isFail) isFail = true; }
+      }
+      if (subject.hasPractical) {
+        const prac = calcComponentStatus(marks?.practical, subject.practicalPass || 8);
+        fullSum += parseFloat(subject.practicalFull) || 25;
+        if (prac.isEntered) { totalSum += prac.val; hasAny = true; if (prac.isFail) isFail = true; }
+      }
+
+      if (!hasAny) return { total: '', isFail: false, gp: null, grade: '', full: fullSum };
+
+      const totalPct = fullSum > 0 ? (totalSum / fullSum) * 100 : 0;
+      if (totalPct < 33) isFail = true;
+
+      const { gp, grade } = getGradeFromPct(totalPct, isFail);
+      return { total: parseFloat(totalSum.toFixed(2)), isFail, gp, grade, full: fullSum };
+    }
+
+    function getGradeFromPct(pct, isFail) {
+      if (isFail) return { gp: 0.0, grade: 'F' };
+      if (pct >= 80) return { gp: 5.0, grade: 'A+' };
+      if (pct >= 70) return { gp: 4.0, grade: 'A' };
+      if (pct >= 60) return { gp: 3.5, grade: 'A-' };
+      if (pct >= 50) return { gp: 3.0, grade: 'B' };
+      if (pct >= 40) return { gp: 2.0, grade: 'C' };
+      if (pct >= 33) return { gp: 1.0, grade: 'D' };
+      return { gp: 0.0, grade: 'F' };
+    }
+
+    function getOverallGradeFromGPA(gpa, hasFail) {
+      if (hasFail || gpa === 0) return 'F';
+      if (gpa >= 5.0) return 'A+';
+      if (gpa >= 4.0) return 'A';
+      if (gpa >= 3.5) return 'A-';
+      if (gpa >= 3.0) return 'B';
+      if (gpa >= 2.0) return 'C';
+      if (gpa >= 1.0) return 'D';
+      return 'F';
+    }
+
+    function calcStudentOverall(stuId, subjects, pretestMarks) {
+      let grandTotal = 0, hasAny = false, anyFail = false;
+      let totalGP = 0, evaluatedSubjects = 0;
+
+      subjects.forEach(s => {
+        const res = calcSubjectDetails(pretestMarks[stuId]?.[s.id], s);
+        if (res.total !== '' && res.total !== undefined) {
+          grandTotal += res.total;
+          hasAny = true;
+          evaluatedSubjects++;
+          if (res.isFail) anyFail = true;
+          if (res.gp !== null) totalGP += res.gp;
+        }
+      });
+
+      if (!hasAny) return { grandTotal: '', gpa: '', grade: '', isFail: false };
+
+      grandTotal = parseFloat(grandTotal.toFixed(2));
+
+      if (anyFail || evaluatedSubjects === 0) {
+        return { grandTotal, gpa: '0.00', grade: 'F', isFail: true };
+      }
+
+      const rawGPA = totalGP / evaluatedSubjects;
+      const finalGPA = Math.min(5.0, parseFloat(rawGPA.toFixed(2))).toFixed(2);
+      const grade = getOverallGradeFromGPA(parseFloat(finalGPA), false);
+
+      return { grandTotal, gpa: finalGPA, grade, isFail: false };
+    }
+
+    function sortedStudents(list) {
+      return [...list].sort((a, b) => {
+        const na = parseInt(a.roll) || 0, nb = parseInt(b.roll) || 0;
+        return na !== nb ? na - nb : String(a.roll).localeCompare(String(b.roll));
+      });
+    }
+
+    function calculateRankings(ptStudents, subjects, pretestMarks) {
+      const results = ptStudents.map(stu => {
+        const ov = calcStudentOverall(stu.id, subjects, pretestMarks);
+        return { stuId: stu.id, ...ov };
+      });
+
+      const passed = results.filter(r => !r.isFail && r.grandTotal !== '');
+      passed.sort((a, b) => {
+        if (b.grandTotal !== a.grandTotal) return b.grandTotal - a.grandTotal;
+        return parseFloat(b.gpa) - parseFloat(a.gpa);
+      });
+
+      const rankMap = {};
+      passed.forEach((item, index) => {
+        rankMap[item.stuId] = (index + 1) + 'ম';
+      });
+
+      results.forEach(item => {
+        if (item.isFail && item.grandTotal !== '') {
+          rankMap[item.stuId] = 'F (অকৃতকার্য)';
+        }
+      });
+
+      return rankMap;
+    }
+
+    function calcClassTotal(studentId, subjects, classTestMarks) {
+      let sum = 0, hasAny = false;
+      subjects.filter(s => s.hasClassTest).forEach(s => {
+        const v = classTestMarks[studentId]?.[s.id];
+        if (v !== undefined && v !== '') { sum += parseFloat(v) || 0; hasAny = true; }
+      });
+      return hasAny ? parseFloat(sum.toFixed(2)) : '';
+    }
+
+    function getTotalSubcolumns(subjects) {
+      return subjects.reduce((sum, s) => {
+        const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+        if (!hasParts) return sum + 1;
+        const partsCount = [s.hasCQ, s.hasMCQ, s.hasPractical].filter(Boolean).length;
+        return sum + partsCount + 1;
+      }, 0);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       UI Components
+    ══════════════════════════════════════════════════════ */
+    function Toggle({ on, onChange, label }) {
+      return (
+        <span className="toggle-row">
+          <button type="button" className={`toggle-switch${on ? ' on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on} />
+          {label && <span className="toggle-label">{label}</span>}
+        </span>
+      );
+    }
+
+    function EmptyState({ icon, text }) {
+      return (
+        <div className="empty-state">
+          <div className="empty-state-icon">{icon}</div>
+          <div className="empty-state-text">{text}</div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Setup Tab
+    ══════════════════════════════════════════════════════ */
+    function SetupTab({ setup, setSetup }) {
+      const upd = (k, v) => setSetup(p => ({ ...p, [k]: v }));
+      return (
+        <div>
+          <div className="card">
+            <div className="card-title">
+              <span>⚙️ পরীক্ষা ও প্রতিষ্ঠানের নাম</span>
+            </div>
+            <div className="form-row">
+              <div className="form-group" style={{ flex: 2 }}>
+                <label className="form-label">স্কুলের নাম</label>
+                <input className="form-input" value={setup.schoolName} onChange={e => upd('schoolName', e.target.value)} placeholder="স্কুলের সম্পূর্ণ নাম লিখুন" />
+              </div>
+            </div>
+            <div className="form-row">
+              <div className="form-group" style={{ flex: 2 }}>
+                <label className="form-label">পরীক্ষার নাম</label>
+                <input className="form-input" value={setup.examName} onChange={e => upd('examName', e.target.value)} placeholder="যেমনঃ প্রাক-নির্বাচনী পরীক্ষা - দশম শ্রেণি" />
+              </div>
+              <div className="form-group">
+                <label className="form-label">গ্রুপ / বিভাগ</label>
+                <select className="form-select" value={setup.group} onChange={e => upd('group', e.target.value)}>
+                  <option>বিজ্ঞান</option>
+                  <option>ব্যবসায় শিক্ষা</option>
+                  <option>মানবিক</option>
+                  <option>সাধারণ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="info-box">
+            <strong style={{ color: 'var(--primary)', fontWeight: 600 }}>📌 নির্দেশিকা:</strong><br />
+            • <strong>বিষয়</strong> ট্যাবে প্রতি বিষয়ের সৃজনশীল, নৈর্ব্যক্তিক ও ব্যবহারিক পাস নম্বর ও মোট নম্বর নির্ধারণ করুন।<br />
+            • বাংলাদেশ শিক্ষা বোর্ডের নীতি অনুযায়ী — প্রতিটি অংশে পৃথকভাবে পাস করলে তবেই সামগ্রিক গ্রেড পাওয়া যাবে। যেকোনো অংশে কম নম্বর পেলে উক্ত বিষয় গ্রেড 'F' গণ্য হবে।<br />
+            • <strong>JSON ব্যাকআপ:</strong> ডানদিকের হেডার থেকে ফাইল হিসেবে সেভ (Export) ও লোড (Import) করে পরবর্তীতে সরাসরি ব্যবহার করতে পারবেন।
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Subjects Tab
+    ══════════════════════════════════════════════════════ */
+    function SubjectsTab({ subjects, setSubjects }) {
+      const add = () => setSubjects(p => [...p, {
+        id: uid(), name: '',
+        hasCQ: true, cqFull: 70, cqPass: 23,
+        hasMCQ: true, mcqFull: 30, mcqPass: 10,
+        hasPractical: false, practicalFull: 0, practicalPass: 0,
+        singleFull: 100, singlePass: 33,
+        hasClassTest: true
+      }]);
+      const remove = id => setSubjects(p => p.filter(s => s.id !== id));
+      const upd = (id, k, v) => setSubjects(p => p.map(s => s.id === id ? { ...s, [k]: v } : s));
+      const moveUp = i => { if (i === 0) return; setSubjects(p => { const a = [...p];[a[i - 1], a[i]] = [a[i], a[i - 1]]; return a; }); };
+      const moveDown = i => setSubjects(p => { if (i === p.length - 1) return p; const a = [...p];[a[i], a[i + 1]] = [a[i + 1], a[i]]; return a; });
+
+      return (
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <span style={{ color: 'var(--text-muted)', fontSize: 13.5, fontWeight: 500 }}>
+              বিষয় সংখ্যা: <strong style={{ color: 'var(--primary)' }}>{subjects.length}</strong>টি
+            </span>
+            <button className="btn btn-primary" onClick={add}>+ নতুন বিষয় যোগ করুন</button>
+          </div>
+          {subjects.length === 0 && <EmptyState icon="📚" text="কোনো বিষয় যোগ করা হয়নি।" />}
+          {subjects.map((s, i) => {
+            const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+            return (
+              <div key={s.id} className="subject-card">
+                <div className="subject-header">
+                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                    <button className="btn btn-secondary btn-xs" onClick={() => moveUp(i)} disabled={i === 0}>▲</button>
+                    <button className="btn btn-secondary btn-xs" onClick={() => moveDown(i)} disabled={i === subjects.length - 1}>▼</button>
+                  </div>
+                  <span style={{ color: 'var(--text-subtle)', fontSize: 13, minWidth: 20, textAlign: 'center', flexShrink: 0 }}>{i + 1}.</span>
+                  <input className="form-input" style={{ flex: 1, minWidth: 160 }} value={s.name}
+                    onChange={e => upd(s.id, 'name', e.target.value)} placeholder="বিষয়ের নাম (যেমনঃ পদার্থবিজ্ঞান)" />
+                  <button className="btn btn-danger btn-sm" onClick={() => remove(s.id)}>✕ মুছুন</button>
+                </div>
+
+                <div className="subject-parts">
+                  <span style={{ fontSize: 13, color: 'var(--text-subtle)', flexShrink: 0 }}>অংশসমূহ:</span>
+                  <label className="checkbox-wrap">
+                    <input type="checkbox" checked={s.hasCQ} onChange={e => upd(s.id, 'hasCQ', e.target.checked)} />
+                    <span>সৃজনশীল</span>
+                  </label>
+                  <label className="checkbox-wrap">
+                    <input type="checkbox" checked={s.hasMCQ} onChange={e => upd(s.id, 'hasMCQ', e.target.checked)} />
+                    <span>নৈর্ব্যক্তিক</span>
+                  </label>
+                  <label className="checkbox-wrap">
+                    <input type="checkbox" checked={s.hasPractical} onChange={e => upd(s.id, 'hasPractical', e.target.checked)} />
+                    <span>ব্যবহারিক</span>
+                  </label>
+                  <span style={{ color: 'var(--border)', margin: '0 4px' }}>|</span>
+                  <Toggle on={s.hasClassTest} onChange={v => upd(s.id, 'hasClassTest', v)} label="ক্লাস টেস্ট" />
+                </div>
+
+                <div className="subject-marks-config">
+                  <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>নম্বর মানদণ্ড:</span>
+                  {hasParts ? (
+                    <>
+                      {s.hasCQ && (
+                        <div className="marks-config-group">
+                          <span>সৃজ (মোট:</span>
+                          <input className="marks-config-input" type="number" value={s.cqFull ?? 70} onChange={e => upd(s.id, 'cqFull', e.target.value)} />
+                          <span>পাস:</span>
+                          <input className="marks-config-input" type="number" value={s.cqPass ?? 23} onChange={e => upd(s.id, 'cqPass', e.target.value)} />
+                          <span>)</span>
+                        </div>
+                      )}
+                      {s.hasMCQ && (
+                        <div className="marks-config-group">
+                          <span>নৈর্ব্য (মোট:</span>
+                          <input className="marks-config-input" type="number" value={s.mcqFull ?? 30} onChange={e => upd(s.id, 'mcqFull', e.target.value)} />
+                          <span>পাস:</span>
+                          <input className="marks-config-input" type="number" value={s.mcqPass ?? 10} onChange={e => upd(s.id, 'mcqPass', e.target.value)} />
+                          <span>)</span>
+                        </div>
+                      )}
+                      {s.hasPractical && (
+                        <div className="marks-config-group">
+                          <span>ব্যব (মোট:</span>
+                          <input className="marks-config-input" type="number" value={s.practicalFull ?? 25} onChange={e => upd(s.id, 'practicalFull', e.target.value)} />
+                          <span>পাস:</span>
+                          <input className="marks-config-input" type="number" value={s.practicalPass ?? 8} onChange={e => upd(s.id, 'practicalPass', e.target.value)} />
+                          <span>)</span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="marks-config-group">
+                      <span>একক মোট (মোট:</span>
+                      <input className="marks-config-input" type="number" value={s.singleFull ?? 100} onChange={e => upd(s.id, 'singleFull', e.target.value)} />
+                      <span>পাস:</span>
+                      <input className="marks-config-input" type="number" value={s.singlePass ?? 33} onChange={e => upd(s.id, 'singlePass', e.target.value)} />
+                      <span>)</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Students Tab
+    ══════════════════════════════════════════════════════ */
+    function StudentsTab({ students, setStudents }) {
+      const [roll, setRoll] = useState('');
+      const [name, setName] = useState('');
+      const add = () => {
+        if (!name.trim()) return;
+        setStudents(p => [...p, { id: uid(), roll: roll.trim(), name: name.trim(), inPretest: true, inClassTest: true }]);
+        setRoll(''); setName('');
+      };
+      const remove = id => setStudents(p => p.filter(s => s.id !== id));
+      const upd = (id, k, v) => setStudents(p => p.map(s => s.id === id ? { ...s, [k]: v } : s));
+      const sort = () => setStudents(p => sortedStudents(p));
+      const ptCount = students.filter(s => s.inPretest).length;
+      const ctCount = students.filter(s => s.inClassTest).length;
+
+      return (
+        <div>
+          <div className="card">
+            <div className="card-title">শিক্ষার্থী যোগ করুন</div>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+              <div className="form-group" style={{ flex: '0 0 90px', minWidth: 70 }}>
+                <label className="form-label">রোল</label>
+                <input className="form-input" value={roll} onChange={e => setRoll(e.target.value)}
+                  placeholder="১" onKeyDown={e => e.key === 'Enter' && add()} />
+              </div>
+              <div className="form-group" style={{ flex: 1, minWidth: 160 }}>
+                <label className="form-label">নাম</label>
+                <input className="form-input" value={name} onChange={e => setName(e.target.value)}
+                  placeholder="শিক্ষার্থীর সম্পূর্ণ নাম" onKeyDown={e => e.key === 'Enter' && add()} />
+              </div>
+              <button className="btn btn-primary" onClick={add}>+ যোগ করুন</button>
+              <button className="btn btn-secondary" onClick={sort}>⇅ রোল অনুযায়ী সাজান</button>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-title">
+              <span>👥 শিক্ষার্থীর তালিকা</span>
+              <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 400 }}>
+                টেস্ট: <strong>{ptCount}</strong> জন | ক্লাস টেস্ট: <strong>{ctCount}</strong> জন
+              </span>
+            </div>
+            {students.length === 0
+              ? <EmptyState icon="👥" text="কোনো শিক্ষার্থী যোগ করা হয়নি।" />
+              : (
+                <div style={{ overflowX: 'auto' }}>
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>#</th><th>রোল</th><th>নাম</th>
+                        <th style={{ textAlign: 'center' }}>টেস্টে আছে</th>
+                        <th style={{ textAlign: 'center' }}>ক্লাস টেস্টে আছে</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {students.map((st, i) => (
+                        <tr key={st.id}>
+                          <td style={{ color: 'var(--text-subtle)', fontSize: 13 }}>{i + 1}</td>
+                          <td><input className="form-input" style={{ width: 75, padding: '6px 8px', fontSize: 13.5 }} value={st.roll} onChange={e => upd(st.id, 'roll', e.target.value)} /></td>
+                          <td><input className="form-input" style={{ width: '100%', minWidth: 160, padding: '6px 8px', fontSize: 13.5 }} value={st.name} onChange={e => upd(st.id, 'name', e.target.value)} /></td>
+                          <td style={{ textAlign: 'center' }}><Toggle on={st.inPretest} onChange={v => upd(st.id, 'inPretest', v)} /></td>
+                          <td style={{ textAlign: 'center' }}><Toggle on={st.inClassTest} onChange={v => upd(st.id, 'inClassTest', v)} /></td>
+                          <td><button className="btn btn-danger btn-sm" onClick={() => remove(st.id)}>✕</button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Pretest Marks Tab
+    ══════════════════════════════════════════════════════ */
+    function PretestMarksTab({ subjects, students, pretestMarks, setPretestMarks, pretestFooter, setPretestFooter }) {
+      const ptStudents = sortedStudents(students.filter(s => s.inPretest));
+
+      const setMark = (stuId, subjId, part, val) => setPretestMarks(p => ({ ...p, [stuId]: { ...p[stuId], [subjId]: { ...(p[stuId]?.[subjId] || {}), [part]: val } } }));
+      const setFoot = (stuId, key, val) => setPretestFooter(p => ({ ...p, [stuId]: { ...(p[stuId] || {}), [key]: val } }));
+      const gm = (stuId, subjId, part) => pretestMarks[stuId]?.[subjId]?.[part] ?? '';
+      const gf = (stuId, key) => pretestFooter[stuId]?.[key] ?? '';
+
+      const rankMap = calculateRankings(ptStudents, subjects, pretestMarks);
+
+      if (ptStudents.length === 0 || subjects.length === 0)
+        return <EmptyState icon="📝" text="প্রথমে বিষয় ও শিক্ষার্থী যোগ করুন, এবং টেস্ট টগল চালু করুন।" />;
+
+      return (
+        <div>
+          <div style={{ fontSize: 13.5, color: 'var(--text-muted)', marginBottom: 12, fontWeight: 500 }}>
+            টেস্টে অংশগ্রহণকারী শিক্ষার্থী: <strong style={{ color: 'var(--primary)' }}>{ptStudents.length}</strong> জন
+          </div>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="marks-scroll">
+              <table className="marks-table">
+                <thead>
+                  <tr>
+                    <th rowSpan={2} className="th-sticky-roll">রোল</th>
+                    <th rowSpan={2} className="th-sticky-name">নাম</th>
+                    {subjects.map(s => {
+                      const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                      const span = hasParts ? [s.hasCQ, s.hasMCQ, s.hasPractical].filter(Boolean).length + 1 : 1;
+                      return <th key={s.id} colSpan={span} className="th-subj">{s.name || '(নামহীন)'}</th>;
+                    })}
+                    <th rowSpan={2} className="th-foot" style={{ minWidth: 54 }}>সর্বমোট</th>
+                    <th rowSpan={2} className="th-foot" style={{ minWidth: 48 }}>GPA</th>
+                    <th rowSpan={2} className="th-foot" style={{ minWidth: 48 }}>গ্রেড</th>
+                    <th rowSpan={2} className="th-foot" style={{ minWidth: 60 }}>মেধাক্রম</th>
+                    <th rowSpan={2} className="th-foot" style={{ minWidth: 52 }}>উপস্থিত</th>
+                  </tr>
+                  <tr>
+                    {subjects.map(s => {
+                      const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                      if (!hasParts) return <th key={s.id} className="th-part">মোট</th>;
+                      return (
+                        <React.Fragment key={s.id}>
+                          {s.hasCQ && <th className="th-part">সৃজ.</th>}
+                          {s.hasMCQ && <th className="th-part">নৈর্ব্য.</th>}
+                          {s.hasPractical && <th className="th-part">ব্যব.</th>}
+                          <th className="th-total">মোট</th>
+                        </React.Fragment>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ptStudents.map(stu => {
+                    const overall = calcStudentOverall(stu.id, subjects, pretestMarks);
+                    const autoRank = rankMap[stu.id] || '';
+
+                    return (
+                      <tr key={stu.id}>
+                        <td className="td-roll">{stu.roll}</td>
+                        <td className="td-name">{stu.name}</td>
+                        {subjects.map(s => {
+                          const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                          const marks = pretestMarks[stu.id]?.[s.id];
+                          const subjRes = calcSubjectDetails(marks, s);
+
+                          if (!hasParts) {
+                            const stSingle = calcComponentStatus(gm(stu.id, s.id, 'single'), s.singlePass || 33);
+                            return (
+                              <td key={s.id} className={stSingle.isFail ? 'td-fail' : ''}>
+                                <input className={`marks-input${stSingle.isFail ? ' input-fail' : ''}`} type="number" step="0.01" min="0"
+                                  value={gm(stu.id, s.id, 'single')} onChange={e => setMark(stu.id, s.id, 'single', e.target.value)} />
+                              </td>
+                            );
+                          }
+
+                          const cqSt = calcComponentStatus(gm(stu.id, s.id, 'cq'), s.cqPass || 23);
+                          const mcqSt = calcComponentStatus(gm(stu.id, s.id, 'mcq'), s.mcqPass || 10);
+                          const pracSt = calcComponentStatus(gm(stu.id, s.id, 'practical'), s.practicalPass || 8);
+
+                          return (
+                            <React.Fragment key={s.id}>
+                              {s.hasCQ && <td className={cqSt.isFail ? 'td-fail' : ''}><input className={`marks-input${cqSt.isFail ? ' input-fail' : ''}`} type="number" step="0.01" min="0" value={gm(stu.id, s.id, 'cq')} onChange={e => setMark(stu.id, s.id, 'cq', e.target.value)} /></td>}
+                              {s.hasMCQ && <td className={mcqSt.isFail ? 'td-fail' : ''}><input className={`marks-input${mcqSt.isFail ? ' input-fail' : ''}`} type="number" step="0.01" min="0" value={gm(stu.id, s.id, 'mcq')} onChange={e => setMark(stu.id, s.id, 'mcq', e.target.value)} /></td>}
+                              {s.hasPractical && <td className={pracSt.isFail ? 'td-fail' : ''}><input className={`marks-input${pracSt.isFail ? ' input-fail' : ''}`} type="number" step="0.01" min="0" value={gm(stu.id, s.id, 'practical')} onChange={e => setMark(stu.id, s.id, 'practical', e.target.value)} /></td>}
+
+                              <td className={`td-subtot${subjRes.isFail ? ' td-fail' : ''}`}>
+                                {subjRes.total !== '' ? (
+                                  <span>{subjRes.total} {subjRes.isFail ? '(F)' : ''}</span>
+                                ) : <span style={{ color: 'var(--text-subtle)' }}>—</span>}
+                              </td>
+                            </React.Fragment>
+                          );
+                        })}
+
+                        <td className={`td-grandtot${overall.isFail ? ' td-fail' : ''}`}>
+                          {overall.grandTotal !== '' ? overall.grandTotal : <span style={{ color: 'var(--text-subtle)' }}>—</span>}
+                        </td>
+
+                        <td>
+                          <input className="footer-input" value={gf(stu.id, 'gpa') || overall.gpa}
+                            onChange={e => setFoot(stu.id, 'gpa', e.target.value)} placeholder={overall.gpa} />
+                        </td>
+                        <td>
+                          <input className="footer-input" value={gf(stu.id, 'grade') || overall.grade}
+                            onChange={e => setFoot(stu.id, 'grade', e.target.value)} placeholder={overall.grade} />
+                        </td>
+                        <td>
+                          <input className="footer-input" value={gf(stu.id, 'merit') || autoRank}
+                            onChange={e => setFoot(stu.id, 'merit', e.target.value)} placeholder={autoRank} />
+                        </td>
+                        <td>
+                          <input className="footer-input" value={gf(stu.id, 'attendance')}
+                            onChange={e => setFoot(stu.id, 'attendance', e.target.value)} placeholder="১০০%" />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ClassTestMarksTab({ subjects, students, classTestMarks, setClassTestMarks }) {
+      const ctStudents = sortedStudents(students.filter(s => s.inClassTest));
+      const ctSubjects = subjects.filter(s => s.hasClassTest);
+      const setMark = (stuId, subjId, val) => setClassTestMarks(p => ({ ...p, [stuId]: { ...(p[stuId] || {}), [subjId]: val } }));
+      const gm = (stuId, subjId) => classTestMarks[stuId]?.[subjId] ?? '';
+
+      if (ctStudents.length === 0 || ctSubjects.length === 0)
+        return <EmptyState icon="📋" text="ক্লাস টেস্টে কোনো শিক্ষার্থী বা বিষয় নেই। টগল চালু করুন।" />;
+
+      return (
+        <div>
+          <div style={{ fontSize: 13.5, color: 'var(--text-muted)', marginBottom: 12, fontWeight: 500 }}>
+            ক্লাস টেস্টে শিক্ষার্থী: <strong style={{ color: 'var(--primary)' }}>{ctStudents.length}</strong> জন, বিষয়: <strong>{ctSubjects.length}</strong>টি
+          </div>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div className="marks-scroll">
+              <table className="marks-table">
+                <thead>
+                  <tr>
+                    <th className="th-sticky-roll">রোল</th>
+                    <th className="th-sticky-name">নাম</th>
+                    {ctSubjects.map(s => <th key={s.id} className="th-subj" style={{ minWidth: 60 }}>{s.name || '(নামহীন)'}</th>)}
+                    <th className="th-foot" style={{ minWidth: 54 }}>সর্বমোট</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ctStudents.map(stu => {
+                    const gt = calcClassTotal(stu.id, subjects, classTestMarks);
+                    return (
+                      <tr key={stu.id}>
+                        <td className="td-roll">{stu.roll}</td>
+                        <td className="td-name">{stu.name}</td>
+                        {ctSubjects.map(s => (
+                          <td key={s.id}><input className="marks-input" type="number" step="0.01" min="0"
+                            value={gm(stu.id, s.id)} onChange={e => setMark(stu.id, s.id, e.target.value)} /></td>
+                        ))}
+                        <td className="td-grandtot">{gt !== '' ? gt : <span style={{ color: 'var(--text-subtle)' }}>—</span>}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Print Content
+    ══════════════════════════════════════════════════════ */
+    function PrintContent({ setup, subjects, students, pretestMarks, pretestFooter, classTestMarks, printScale }) {
+      const ptStudents = sortedStudents(students.filter(s => s.inPretest));
+      const ctStudents = sortedStudents(students.filter(s => s.inClassTest));
+      const ctSubjects = subjects.filter(s => s.hasClassTest);
+      const rankMap = calculateRankings(ptStudents, subjects, pretestMarks);
+
+      const totalCols = getTotalSubcolumns(subjects);
+
+      let effectiveScaleClass = 'scale-normal';
+      if (printScale === 'auto') {
+        if (totalCols > 36) effectiveScaleClass = 'scale-micro';
+        else if (totalCols > 24) effectiveScaleClass = 'scale-compact';
+        else effectiveScaleClass = 'scale-normal';
+      } else {
+        effectiveScaleClass = `scale-${printScale}`;
+      }
+
+      const today = new Date();
+      const dateStr = today.getDate() + '/' + (today.getMonth() + 1) + '/' + today.getFullYear();
+
+      return (
+        <div className={effectiveScaleClass} style={{ fontFamily: "'Noto Sans Bengali','Inter',sans-serif" }}>
+          <div className="p-school-name">{setup.schoolName || 'স্কুলের নাম'}</div>
+          <div className="p-exam-name">{setup.examName || 'পরীক্ষার নাম'}</div>
+          <div className="p-group">গ্রুপ: {setup.group} &nbsp;|&nbsp; তারিখ: {dateStr}</div>
+
+          {ptStudents.length > 0 && (
+            <>
+              <div className="p-section-title">টেস্ট ফলাফল</div>
+              <table className="p-table">
+                <thead>
+                  <tr>
+                    <th rowSpan={2} style={{ width: '3.5%' }}>রোল</th>
+                    <th rowSpan={2} style={{ width: '10%', textAlign: 'left', paddingLeft: 4 }}>নাম</th>
+                    {subjects.map(s => {
+                      const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                      const span = hasParts ? [s.hasCQ, s.hasMCQ, s.hasPractical].filter(Boolean).length + 1 : 1;
+                      return <th key={s.id} colSpan={span} className="pth-subj"><span className="p-rotated">{s.name || '—'}</span></th>;
+                    })}
+                    <th rowSpan={2} className="pth-foot">সর্বমোট</th>
+                    <th rowSpan={2} className="pth-foot">GPA</th>
+                    <th rowSpan={2} className="pth-foot">গ্রেড</th>
+                    <th rowSpan={2} className="pth-foot">মেধাক্রম</th>
+                    <th rowSpan={2} className="pth-foot">উপস্থিত</th>
+                  </tr>
+                  <tr>
+                    {subjects.map(s => {
+                      const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                      if (!hasParts) return <th key={s.id}>মোট</th>;
+                      return (
+                        <React.Fragment key={s.id}>
+                          {s.hasCQ && <th><span className="p-rotated">সৃজনশীল</span></th>}
+                          {s.hasMCQ && <th><span className="p-rotated">নৈর্ব্যক্তিক</span></th>}
+                          {s.hasPractical && <th><span className="p-rotated">ব্যবহারিক</span></th>}
+                          <th className="pth-total">মোট</th>
+                        </React.Fragment>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ptStudents.map(stu => {
+                    const overall = calcStudentOverall(stu.id, subjects, pretestMarks);
+                    const foot = pretestFooter[stu.id] || {};
+                    const autoRank = rankMap[stu.id] || '';
+
+                    const displayGPA = foot.gpa || overall.gpa;
+                    const displayGrade = foot.grade || overall.grade;
+                    const displayRank = foot.merit || autoRank;
+
+                    return (
+                      <tr key={stu.id}>
+                        <td style={{ fontWeight: '700' }}>{stu.roll}</td>
+                        <td className="ptd-name">{stu.name}</td>
+                        {subjects.map(s => {
+                          const hasParts = s.hasCQ || s.hasMCQ || s.hasPractical;
+                          const marks = pretestMarks[stu.id]?.[s.id];
+                          const subjRes = calcSubjectDetails(marks, s);
+
+                          if (!hasParts) {
+                            const val = marks?.single ?? '';
+                            const stSingle = calcComponentStatus(val, s.singlePass || 33);
+                            return <td key={s.id} className={stSingle.isFail ? 'ptd-fail' : ''}>{val}</td>;
+                          }
+
+                          const cqSt = calcComponentStatus(marks?.cq, s.cqPass || 23);
+                          const mcqSt = calcComponentStatus(marks?.mcq, s.mcqPass || 10);
+                          const pracSt = calcComponentStatus(marks?.practical, s.practicalPass || 8);
+
+                          return (
+                            <React.Fragment key={s.id}>
+                              {s.hasCQ && <td className={cqSt.isFail ? 'ptd-fail' : ''}>{marks?.cq ?? ''}</td>}
+                              {s.hasMCQ && <td className={mcqSt.isFail ? 'ptd-fail' : ''}>{marks?.mcq ?? ''}</td>}
+                              {s.hasPractical && <td className={pracSt.isFail ? 'ptd-fail' : ''}>{marks?.practical ?? ''}</td>}
+                              <td className={`ptd-subtot${subjRes.isFail ? ' ptd-fail' : ''}`}>
+                                {subjRes.total !== '' ? subjRes.total : ''}
+                              </td>
+                            </React.Fragment>
+                          );
+                        })}
+
+                        <td className={`ptd-grandtot${overall.isFail ? ' ptd-fail' : ''}`}>{overall.grandTotal !== '' ? overall.grandTotal : ''}</td>
+                        <td style={{ fontWeight: '700' }}>{displayGPA}</td>
+                        <td style={{ fontWeight: '700', color: displayGrade === 'F' ? '#dc2626' : 'inherit' }}>{displayGrade}</td>
+                        <td style={{ fontWeight: '600' }}>{displayRank}</td>
+                        <td>{foot.attendance || ''}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {ctStudents.length > 0 && ctSubjects.length > 0 && (
+            <>
+              <div className="p-section-title" style={{ marginTop: 14 }}>ক্লাস টেস্ট ফলাফল</div>
+              <table className="p-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '3.5%' }}>রোল</th>
+                    <th style={{ width: '10%', textAlign: 'left', paddingLeft: 4 }}>নাম</th>
+                    {ctSubjects.map(s => <th key={s.id} className="pth-subj"><span className="p-rotated">{s.name || '—'}</span></th>)}
+                    <th className="pth-foot">সর্বমোট</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ctStudents.map(stu => {
+                    const gt = calcClassTotal(stu.id, subjects, classTestMarks);
+                    return (
+                      <tr key={stu.id}>
+                        <td style={{ fontWeight: '700' }}>{stu.roll}</td>
+                        <td className="ptd-name">{stu.name}</td>
+                        {ctSubjects.map(s => <td key={s.id}>{classTestMarks[stu.id]?.[s.id] || ''}</td>)}
+                        <td className="ptd-grandtot">{gt !== '' ? gt : ''}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {ptStudents.length === 0 && ctStudents.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#64748b', fontSize: 13 }}>
+              কোনো ডেটা পাওয়া যায়নি।
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function PrintPreviewTab(props) {
+      const handlePrint = () => window.print();
+      const { printScale, setPrintScale } = props;
+
+      return (
+        <div>
+          <div className="preview-hint" id="preview-hint-bar">
+            <button className="btn btn-primary" onClick={handlePrint} style={{ fontSize: 13.5, padding: '9px 20px' }}>
+              🖨️ প্রিন্ট করুন
+            </button>
+            <div className="preview-hint-text">
+              প্রিন্ট ডায়ালগে: <strong>Paper size = A4</strong>, <strong>Orientation = Landscape</strong>, <strong>Margins = Minimum/None</strong> নির্বাচন করুন।
+            </div>
+            <div className="scale-selector">
+              <span>প্রিন্ট স্কেল:</span>
+              <select className="form-select" style={{ width: 'auto', padding: '5px 10px', fontSize: 12.5 }}
+                value={printScale} onChange={e => setPrintScale(e.target.value)}>
+                <option value="auto">অটো স্কেলিং (Auto Fit)</option>
+                <option value="normal">স্বাভাবিক (Normal 11px)</option>
+                <option value="compact">কমপ্যাক্ট (Compact 9.5px)</option>
+                <option value="micro">অতি কমপ্যাক্ট (Micro 8px)</option>
+              </select>
+            </div>
+          </div>
+          <div className="preview-wrapper">
+            <div id="print-area"><PrintContent {...props} /></div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Main App
+    ══════════════════════════════════════════════════════ */
+    function App() {
+      const [activeTab, setActiveTab] = useState('setup');
+      const [st, setSt] = useState(loadState);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const fileInputRef = useRef(null);
+
+      const upd = useCallback((key, val) => setSt(prev => ({ ...prev, [key]: typeof val === 'function' ? val(prev[key]) : val })), []);
+      const setSetup = useCallback(v => upd('setup', v), [upd]);
+      const setSubjects = useCallback(v => upd('subjects', v), [upd]);
+      const setStudents = useCallback(v => upd('students', v), [upd]);
+      const setPretestMarks = useCallback(v => upd('pretestMarks', v), [upd]);
+      const setClassTestMarks = useCallback(v => upd('classTestMarks', v), [upd]);
+      const setPretestFooter = useCallback(v => upd('pretestFooter', v), [upd]);
+      const setPrintScale = useCallback(v => upd('printScale', v), [upd]);
+
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch { } }, [st]);
+
+      const handleReset = () => {
+        if (window.confirm('⚠️ সত্যিই সব ডেটা মুছে দিতে চান?')) {
+          localStorage.removeItem(STORAGE_KEY); setSt(INITIAL_STATE); setActiveTab('setup');
+          setMobileMenuOpen(false);
+        }
+      };
+
+      const handleExportJSON = () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(st, null, 2));
+        const downloadAnchor = document.createElement('a');
+        const filename = `${st.setup.schoolName || 'Result_Sheet'}_${st.setup.examName || 'Exam'}_Data.json`.replace(/[\s\/]/g, '_');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", filename);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        setMobileMenuOpen(false);
+      };
+
+      const handleImportJSON = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed && parsed.setup && Array.isArray(parsed.subjects) && Array.isArray(parsed.students)) {
+              setSt(parsed);
+              alert('✅ JSON ডেটা সফলভাবে ইম্পোর্ট করা হয়েছে!');
+              setMobileMenuOpen(false);
+            } else {
+              alert('❌ অকার্যকর JSON ফাইল! সঠিক ফরম্যাটের ফাইল ব্যবহার করুন।');
+            }
+          } catch (err) {
+            alert('❌ JSON ফাইল রিড করতে সমস্যা হয়েছে: ' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      const tabs = [
+        { id: 'setup', label: '⚙️ সেটআপ' },
+        { id: 'subjects', label: '📚 বিষয় (' + st.subjects.length + ')' },
+        { id: 'students', label: '👥 শিক্ষার্থী (' + st.students.length + ')' },
+        { id: 'pretest', label: '📝 টেস্ট নম্বর' },
+        { id: 'classtest', label: '📋 ক্লাস টেস্ট নম্বর' },
+        { id: 'preview', label: '🖨️ প্রিভিউ ও প্রিন্ট' },
+      ];
+
+      const shared = {
+        subjects: st.subjects, students: st.students,
+        pretestMarks: st.pretestMarks, classTestMarks: st.classTestMarks,
+        pretestFooter: st.pretestFooter, printScale: st.printScale || 'auto'
+      };
+
+      return (
+        <div className="app">
+          {/* Header */}
+          <header className="app-header">
+            <div className="app-logo-area">
+              <div className="app-logo">
+                Result Gen <span className="app-logo-badge">Pro</span>
+              </div>
+            </div>
+
+            {/* Desktop Navigation Tabs */}
+            <nav className="tab-nav-desktop" role="tablist">
+              {tabs.map(t => (
+                <button key={t.id} role="tab" aria-selected={activeTab === t.id}
+                  className={'tab-btn' + (activeTab === t.id ? ' active' : '')}
+                  onClick={() => setActiveTab(t.id)}>{t.label}</button>
+              ))}
+            </nav>
+
+            {/* Desktop Header Actions */}
+            <div className="header-actions header-actions-desktop">
+              <button className="action-btn" onClick={handleExportJSON} title="JSON ব্যাকআপ ডাউনলোড">📤 এক্সপোর্ট</button>
+              <button className="action-btn" onClick={() => fileInputRef.current && fileInputRef.current.click()} title="JSON ফাইল লোড">📥 ইম্পোর্ট</button>
+              <input type="file" ref={fileInputRef} style={{ display: 'none' }} accept=".json" onChange={handleImportJSON} />
+              <button className="reset-btn" onClick={handleReset}>🗑️ রিসেট</button>
+            </div>
+
+            {/* Mobile Hamburger Button */}
+            <button className="mobile-menu-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? '✕ বন্ধ' : '☰ মেনু'}
+            </button>
+          </header>
+
+          {/* Mobile Menu Drawer Overlay */}
+          {mobileMenuOpen && (
+            <div className="mobile-menu-drawer" onClick={() => setMobileMenuOpen(false)}>
+              <div className="mobile-menu-content" onClick={e => e.stopPropagation()}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-muted)', marginBottom: 4 }}>মেনু নেভিগেশন:</div>
+                {tabs.map(t => (
+                  <button key={t.id} className={'mobile-tab-btn' + (activeTab === t.id ? ' active' : '')}
+                    onClick={() => { setActiveTab(t.id); setMobileMenuOpen(false); }}>
+                    <span>{t.label}</span>
+                    {activeTab === t.id && <span style={{ fontSize: 12, color: 'var(--accent)', fontWeight: 700 }}>✓ বর্তমান</span>}
+                  </button>
+                ))}
+                <div className="mobile-actions-row">
+                  <button className="action-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={handleExportJSON}>📤 এক্সপোর্ট</button>
+                  <button className="action-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={() => fileInputRef.current && fileInputRef.current.click()}>📥 ইম্পোর্ট</button>
+                  <button className="reset-btn" style={{ flex: 1, justifyContent: 'center' }} onClick={handleReset}>🗑️ রিসেট</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Mobile Touch Swipe Horizontal Tab Strip */}
+          <nav className="mobile-touch-tabs" role="tablist">
+            {tabs.map(t => (
+              <button key={t.id} role="tab" aria-selected={activeTab === t.id}
+                className={'tab-btn' + (activeTab === t.id ? ' active' : '')}
+                onClick={() => setActiveTab(t.id)}>{t.label}</button>
+            ))}
+          </nav>
+
+          {/* Main Content */}
+          <main className="main-content">
+            {activeTab === 'setup' && <SetupTab setup={st.setup} setSetup={setSetup} />}
+            {activeTab === 'subjects' && <SubjectsTab subjects={st.subjects} setSubjects={setSubjects} />}
+            {activeTab === 'students' && <StudentsTab students={st.students} setStudents={setStudents} />}
+            {activeTab === 'pretest' && <PretestMarksTab {...shared} setPretestMarks={setPretestMarks} setPretestFooter={setPretestFooter} />}
+            {activeTab === 'classtest' && <ClassTestMarksTab {...shared} setClassTestMarks={setClassTestMarks} />}
+            {activeTab === 'preview' && <PrintPreviewTab setup={st.setup} {...shared} setPrintScale={setPrintScale} />}
+          </main>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+
+</html>
